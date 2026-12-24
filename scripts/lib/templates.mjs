@@ -132,9 +132,9 @@ export function setText(comp, html) {
   return false;
 }
 
-/** 把「数组型 matrix」（layout/horizontal、carousel）归一成单个对象 */
+/** 把「数组型 matrix」（layout/horizontal、carousel）归一成单个对象，并始终深拷贝断开缓存引用 */
 export function normalizeMatrix(m) {
-  if (!Array.isArray(m)) return m;
+  if (!Array.isArray(m)) return m && typeof m === 'object' ? clone(m) : m;
   // 数组型的第一个元素是主容器，其余是内容，这里只取主容器并清空其内容
   const head = clone(m[0]);
   for (let i = 1; i <= 8; i++) {
