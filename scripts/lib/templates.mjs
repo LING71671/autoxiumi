@@ -102,7 +102,7 @@ export async function loadTemplates(api, ids, { refresh = false, cacheDir } = {}
 }
 
 /** 深拷贝，断开与缓存的引用 */
-export const clone = (o) => JSON.parse(JSON.stringify(o));
+export const clone = (o, replacer) => JSON.parse(JSON.stringify(o, replacer));
 
 /**
  * 把 HTML 文本写进组件。
@@ -132,11 +132,15 @@ export function setText(comp, html) {
   return false;
 }
 
-/** 把「数组型 matrix」（layout/horizontal、carousel）归一成单个对象，并始终深拷贝断开缓存引用 */
+/** 从模板创建独立组件，数组型 matrix（horizontal、carousel）只取主容器。 */
 export function normalizeMatrix(m) {
-  if (!Array.isArray(m)) return m && typeof m === 'object' ? clone(m) : m;
-  // 数组型的第一个元素是主容器，其余是内容，这里只取主容器并清空其内容
-  const head = clone(m[0]);
+  if (!m || typeof m !== 'object') return m;
+  const isArray = Array.isArray(m);
+  // 列表等模板自带 UUID。仅在实例化时替换它们，缺失的仍由 ensureUuid 补齐。
+  const head = clone(isArray ? m[0] : m, (key, value) => key === '_$uuid' ? uuid() : value);
+  if (!isArray) return head;
+
+  // 数组模板清空示例内容，对象模板保留引用等组件的嵌套结构。
   for (let i = 1; i <= 8; i++) {
     if (head[`col${i}`] && Array.isArray(head[`col${i}`].items)) head[`col${i}`].items = [];
   }

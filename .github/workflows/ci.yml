@@ -16,12 +16,15 @@ jobs:
           node-version: '20'
 
       # 脚本必须零依赖（playwright 可选、按需动态加载），
-      # 所以不装 node_modules，只做语法校验。
+      # 语法校验和回归测试都使用 Node 内置工具。
       - name: Syntax check
         run: |
           for f in $(find scripts -name '*.mjs'); do
             node --check "$f"
           done
+
+      - name: Run regression tests
+        run: node --test
 
       - name: Check example assets parse
         run: node -e "JSON.parse(require('fs').readFileSync('assets/config.example.json','utf8')); JSON.parse(require('fs').readFileSync('assets/examples/article.example.json','utf8')); console.log('ok')"
